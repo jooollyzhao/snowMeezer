@@ -29,10 +29,10 @@ enum WallpaperTests {
         precondition(shown.width == 1280 && shown.height == 800)
         let alias = dir.appendingPathComponent("ordinary-link")
         try fm.createSymbolicLink(at: alias, withDestinationURL: image)
-        precondition(picture(alias) == normal)
+        precondition(picture(alias) == nil)
         let fallback = dir.appendingPathComponent("fallback-link")
         try fm.createSymbolicLink(at: fallback, withDestinationURL: URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic"))
         precondition(picture(fallback) == nil)
-        print("PASS system placeholders, static wallpaper, same-name files and symlink resolution")
+        print("PASS system placeholders, static wallpaper, same-name files and skipping indirect links")
     }
 }

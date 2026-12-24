@@ -200,7 +200,9 @@ enum Wallpaper {
     }
 
     static func picture(url picked: URL, size: CGSize, scaling: NSImageScaling, clips: Bool, fill: NSColor?) -> Picture? {
-        guard !isPlaceholder(picked), let url = picture(for: picked)?.resolvingSymlinksInPath(), !isPlaceholder(url),
+        // Use Snowhush's regular-file check on the URL itself. Following a
+        // symlink first can turn an unknown desktop into an unrelated picture.
+        guard let url = picture(for: picked), !isPlaceholder(url),
               let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]),
               values.isRegularFile == true,
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
