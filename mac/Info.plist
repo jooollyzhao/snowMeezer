@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>snowMeezer</string>
+<key>CFBundleIdentifier</key><string>local.miaosnow.siamese</string>
+<key>CFBundleName</key><string>snowMeezer</string>
+<key>CFBundleDisplayName</key><string>snowMeezer</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
+<key>CFBundleShortVersionString</key><string>1.1.0</string>
+<key>CFBundleVersion</key><string>4</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSUIElement</key><true/>
+<key>LSMultipleInstancesProhibited</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSHumanReadableCopyright</key><string>snowMeezer · 个人非商用版。Snowhush © 2026 Mykhailo Bezruchko. SnowTale © 2026 Shi Yike and contributors. See bundled notices.</string>
+</dict></plist>

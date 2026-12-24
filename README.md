@@ -38,14 +38,34 @@
 
 1.1.0 采用本地签名，未经 Apple 公证。程序坞和窗口定位使用部分 macOS 私有接口，系统更新后定位效果可能变化。下载后可在[发布页](https://github.com/jooollyzhao/snowMeezer/releases/latest)核对 ZIP 的 SHA-256 校验值。
 
-## 致谢与许可
+## 自己构建
 
-雪景、积雪、窗口跟踪和墙纸景深基于 [Snowhush](https://github.com/mbezruchko/Snowhush)，遵循 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)。**仅供非商业使用。**
+在 Mac 上安装 Xcode 命令行工具后，从仓库根目录运行以下命令。编译所需的深度模型和纹理已经放在 `mac/Resources` 中。
+
+```sh
+cd mac
+./build.sh --release
+open build/snowMeezer.app
+```
+
+生成的通用包位于 `mac/build/snowMeezer-macOS-Universal.zip`。如果只想检查角色动作，可以在 `mac` 目录下编译本机测试版。第一项测试会模拟五种屏幕与程序坞宽度的组合，第二项需要图形桌面和 Metal，会把角色图和演示帧写入当前目录。
+
+```sh
+./build.sh --test
+./build/snowMeezer-Test.app/Contents/MacOS/snowMeezer --journeys
+./build/snowMeezer-Test.app/Contents/MacOS/snowMeezer --studio
+```
+
+## 原画与动画
+
+**暹罗猫与蓝围巾雪人的原画署名为 @Jemua就是芥末啦（小红书号 4970096268）。** 署名依据为「大雪」插画落款和系列图水印。猫咪的脸部特征、冬装和万圣节造型均来自这组插画。
+
+snowMeezer 根据原画编写了 [角色绘制](mac/Sources/KittenArt.swift)、[服饰](mac/Sources/Costumes.swift)、[雪人](mac/Sources/Scarf.swift)、[动作](mac/Sources/Kittens.swift)和[梯子](mac/Sources/LadderArt.swift)代码。应用图标和演示图也使用了这些角色。仓库未收录原图。代码许可不代表原画作者授予了角色或插画的使用权。
+
+## 代码来源与许可
+
+项目以 [Snowhush](https://github.com/mbezruchko/Snowhush/tree/c2f3da8bda5ba172bdf708a5c17d8afc6b7a2cce) 为基础，沿用雪花纹理、Metal 渲染、积雪模拟、窗口跟踪与墙纸景深。snowMeezer 调整了中文系统下的 Dock 定位、墙纸路径处理和菜单，并加入猫咪、脚印、爬梯和雪球互动。项目沿用 [PolyForm Noncommercial 1.0.0](LICENSE)，**仅供非商业使用**。
 
 Required Notice: Copyright 2026 Mykhailo Bezruchko (https://github.com/mbezruchko/Snowhush)
 
-搭梯子的灵感来自 [SnowTale](https://github.com/zeyu-snowtale/SnowTale)，程序坞宽度估算改编自该项目的 MIT 许可代码。墙纸景深使用 Depth Anything V2 Small 模型。完整许可和修改说明随应用附带。
-
-暹罗猫和蓝围巾雪人的造型参考了小红书作者 **@Jemua就是芥末啦**（小红书号 4970096268）的插画，用程序重新绘制并制作动画。此项目为独立制作。
-
-本仓库提供 macOS 下载、演示和版本记录。
+[SnowTale](https://github.com/zeyu-snowtale/SnowTale/tree/55524ebb2b6dee7c82551109753477957b56e139) 提供了搭梯上下 Dock 的灵感和 Dock 宽度估算的基础代码，保留其 [MIT 许可](mac/Resources/LICENSE-SnowTale.txt)。墙纸深度使用 Lihe Yang 等人的 Depth Anything V2 Small 模型，保留 [Apache 2.0 许可](mac/Resources/DepthAnything-LICENSE.txt)。详见[随包说明](mac/Resources/NOTICES.txt)。

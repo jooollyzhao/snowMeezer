@@ -1,0 +1,29 @@
+雪团子 · snowMeezer 1.1.0
+非商业发布版 / Noncommercial release for macOS
+
+Required Notice: Copyright 2026 Mykhailo Bezruchko (https://github.com/mbezruchko/Snowhush)
+
+Snowhush
+https://github.com/mbezruchko/Snowhush/tree/c2f3da8bda5ba172bdf708a5c17d8afc6b7a2cce
+Derived from Snowhush, including its rendering, snow texture, accumulation,
+window tracking and wallpaper depth. Changes include localized Dock detection,
+wallpaper handling, menu controls, cat animation and snow interaction.
+PolyForm Noncommercial License 1.0.0. See LICENSE-Snowhush.txt.
+
+SnowTale
+https://github.com/zeyu-snowtale/SnowTale/tree/55524ebb2b6dee7c82551109753477957b56e139
+The Dock width fallback is adapted from SnowTale. Its ladder mechanic
+inspired the cats' travel between the desktop and Dock.
+Copyright (c) 2026 Shi Yike
+Copyright (c) 2026 SnowTale Contributors
+MIT License. See LICENSE-SnowTale.txt. No SnowTale music is included.
+
+Depth Anything V2 Small
+Lihe Yang et al. Core ML depth model distributed with Snowhush.
+Apache License 2.0. See DepthAnything-LICENSE.txt.
+
+角色原画与动画 / Illustration and animation credits
+暹罗猫和蓝围巾雪人的原画署名为 @Jemua就是芥末啦（小红书号 4970096268），
+依据为「大雪」插画落款和系列图水印。角色造型、服饰参考这些插画。
+snowMeezer 根据原画用程序重新绘制角色，制作动作、图标和演示，未打包参考原图。
+本软件的代码许可不代表原画作者授予了角色或插画的使用权。

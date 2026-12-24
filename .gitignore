@@ -1,0 +1,11 @@
+.DS_Store
+.cache/
+build/
+*.xcuserstate
+*.app/
+*.zip
+*.log
+frame-*.png
+characters.png
+Icon.png
+art.png
