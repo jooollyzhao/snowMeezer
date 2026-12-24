@@ -162,9 +162,31 @@ enum Wallpaper {
         let fill: NSColor?
     }
 
+    // With an aerial or a rotating wallpaper, NSWorkspace can name the system
+    // fallback even when the visible scene is entirely different. Never derive
+    // terrain, occlusion or lighting from that placeholder. Match system paths
+    // only, so a user's own image called DefaultDesktop.heic still works.
+    static func isPlaceholder(_ url: URL) -> Bool {
+        switch url.standardizedFileURL.path.lowercased() {
+        case "/system/library/coreservices/defaultdesktop.heic",
+             "/system/library/coreservices/defaultdesktop.jpg",
+             "/system/library/wallpapers/.default/defaultaerial.heic",
+             "/system/library/wallpapers/.default/defaultaerial.jpg":
+            return true
+        default:
+            return false
+        }
+    }
+
+    static func imageURL(on screen: NSScreen) -> URL? {
+        guard let url = NSWorkspace.shared.desktopImageURL(for: screen),
+              url.isFileURL, !isPlaceholder(url) else { return nil }
+        return url
+    }
+
     /// Asks the system which wallpaper the screen shows now; nil for none. For the main thread: it opens no file.
     static func asked(on screen: NSScreen) -> Asked? {
-        guard let url = NSWorkspace.shared.desktopImageURL(for: screen) else { return nil }
+        guard let url = imageURL(on: screen) else { return nil }
         let options = NSWorkspace.shared.desktopImageOptions(for: screen) ?? [:]
         let scaling = (options[.imageScaling] as? NSNumber).flatMap { NSImageScaling(rawValue: $0.uintValue) } ?? .scaleProportionallyUpOrDown
         let clips = (options[.allowClipping] as? NSNumber)?.boolValue ?? true
@@ -178,7 +200,7 @@ enum Wallpaper {
     }
 
     static func picture(url picked: URL, size: CGSize, scaling: NSImageScaling, clips: Bool, fill: NSColor?) -> Picture? {
-        guard let url = picture(for: picked)?.resolvingSymlinksInPath(),
+        guard !isPlaceholder(picked), let url = picture(for: picked)?.resolvingSymlinksInPath(), !isPlaceholder(url),
               let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]),
               values.isRegularFile == true,
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),

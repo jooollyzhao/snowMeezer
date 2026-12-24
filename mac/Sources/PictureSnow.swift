@@ -85,6 +85,8 @@ final class PictureSnow {
         var veil: Float = -1
         var dabs = -1
         var drawing = false
+        // Ignore a GPU completion that belongs to a surface we already cleared.
+        var revision = 0
         var drawnAt: CFTimeInterval = 0
         /// Shown at half its size while its Space is away, to take a quarter of the memory.
         var shrunk = false
@@ -124,7 +126,7 @@ final class PictureSnow {
     private var fireworks: FireworksLayer?
     #if DIAGNOSTICS
     var debugState: String {
-        "display=\(current != nil) known=\(current?.known ?? false) picture=\(current?.picture != nil) terrain=\(current?.terrain != nil) relief=\(renderer.loaded)"
+        "display=\(current != nil) known=\(current?.known ?? false) picture=\(current?.picture != nil) terrain=\(current?.terrain != nil) relief=\(renderer.loaded) visibleSnow=\(current?.window.snow.contents != nil)"
     }
     #endif
 
@@ -146,7 +148,14 @@ final class PictureSnow {
         didSet {
             simulation.pictureFrost = frost
             guard frost != oldValue else { return }
-            if !frost { for desktop in desktops.values { clear(desktop) } }
+            if !frost {
+                kept = 0
+                Preferences.pictureLevel = 0
+                for desktop in desktops.values {
+                    clear(desktop)
+                    desktop.snow = nil
+                }
+            }
             look()
         }
     }
@@ -169,6 +178,7 @@ final class PictureSnow {
                 for desktop in desktops.values { close(desktop) }
                 desktops = [:]
                 loaded = nil
+                renderer.load(nil, columnWidth: simulation.columnWidth)
                 simulation.setPicture(nil)
             }
         }
@@ -181,8 +191,10 @@ final class PictureSnow {
         self.device = device
         self.renderer = renderer
         self.simulation = simulation
-        kept = Preferences.pictureLevel
-        simulation.restorePicture(level: kept)
+        if Wallpaper.imageURL(on: screen) != nil {
+            kept = Preferences.pictureLevel
+            simulation.restorePicture(level: kept)
+        }
     }
 
     func fit(to screen: NSScreen) {
@@ -213,7 +225,7 @@ final class PictureSnow {
 
     /// Keeps the snow's level for the next run of the app.
     private func keep() {
-        guard wanted else { return }
+        guard wanted, current?.terrain != nil else { return }
         kept = simulation.pictureLevel
         Preferences.pictureLevel = kept
     }
@@ -327,7 +339,10 @@ final class PictureSnow {
             clear(desktop)
             if desktop.snow != nil { desktop.snow = 0 }
         }
-        guard let desktop = current, desktop.front != nil else { return }
+        guard let desktop = current else { return }
+        desktop.revision &+= 1
+        guard desktop.front != nil else { return }
+        let revision = desktop.revision
         let fade = CABasicAnimation(keyPath: "opacity")
         fade.fromValue = 1
         fade.toValue = 0
@@ -335,7 +350,7 @@ final class PictureSnow {
         fade.timingFunction = CAMediaTimingFunction(name: .easeIn)
         CATransaction.begin()
         CATransaction.setCompletionBlock { [weak self, weak desktop] in
-            guard let desktop else { return }
+            guard let desktop, desktop.revision == revision else { return }
             self?.clear(desktop)
             desktop.window.snow.opacity = 1
         }
@@ -345,6 +360,10 @@ final class PictureSnow {
     }
 
     private func clear(_ desktop: Desktop) {
+        desktop.revision &+= 1
+        desktop.window.snow.removeAnimation(forKey: "clearing")
+        desktop.window.snow.removeAnimation(forKey: "appearing")
+        desktop.window.snow.opacity = 1
         desktop.window.snow.contents = nil
         desktop.front = nil
         desktop.back = nil
@@ -412,7 +431,7 @@ final class PictureSnow {
             // is believed only once it has said the same twice, and a wallpaper found to be another is the same
             // picture as ever, with its snow.
             let arriving = CACurrentMediaTime() - desktop.shownAt < 1.5
-            if arriving, !(desktop.doubting && desktop.doubt == asked) {
+            if arriving, asked != nil, !(desktop.doubting && desktop.doubt == asked) {
                 desktop.doubting = true
                 desktop.doubt = asked
                 askAgain(in: 0.3)
@@ -421,7 +440,7 @@ final class PictureSnow {
             desktop.doubting = false
             // The moment the system names another wallpaper the old one's snow goes, before the new one's file is so
             // much as found.
-            if desktop.known { retire(desktop, startingOver: !arriving && asked?.url != desktop.asked?.url) }
+            if desktop.known { retire(desktop, startingOver: asked == nil || (!arriving && asked?.url != desktop.asked?.url)) }
             desktop.known = true
             desktop.asked = asked
         }
@@ -429,6 +448,7 @@ final class PictureSnow {
         let turn = desktop.asking
         guard let asked else {
             show(nil, on: desktop)
+            if desktop === current { simulation.restorePicture(level: 0) }
             return
         }
         Self.files.async { [weak self, weak desktop] in
@@ -445,7 +465,7 @@ final class PictureSnow {
     private func show(_ picture: Wallpaper.Picture?, on desktop: Desktop) {
         guard picture != desktop.picture else { return }
         // Under the same name and laid out the same, yet another file: another picture all the same.
-        retire(desktop, startingOver: picture != nil && desktop.picture != nil)
+        retire(desktop, startingOver: desktop.picture != nil)
         desktop.picture = picture
     }
 
@@ -459,10 +479,12 @@ final class PictureSnow {
         fade(desktop.window.snow, over: 0.3)
         clear(desktop)
         if desktop === current {
+            renderer.load(nil, columnWidth: simulation.columnWidth)
+            loaded = nil
             simulation.setPicture(nil)
             if startingOver {
                 simulation.restorePicture(level: 0)
-                keep()
+                kept = 0
             }
         } else if startingOver {
             desktop.snow = 0
@@ -485,9 +507,15 @@ final class PictureSnow {
             let came = current != nil
             current = desktop
             if came { desktop.shownAt = now }
-            if let snow = desktop.snow {
+            if let snow = desktop.snow, desktop.terrain != nil {
                 simulation.restorePicture(level: simulation.snowInPicture(from: snow, after: Float(min(now - desktop.leftAt, 8 * 3600))))
-                desktop.snow = nil
+            } else if came && desktop.terrain == nil {
+                simulation.restorePicture(level: 0)
+            }
+            desktop.snow = nil
+            if desktop.picture != loaded {
+                renderer.load(nil, columnWidth: simulation.columnWidth)
+                loaded = nil
             }
             simulation.setPicture(desktop.terrain, light: desktop.light)
             // Asking the system which wallpaper shows takes tens of milliseconds while a Space slides in, enough to
@@ -560,12 +588,14 @@ final class PictureSnow {
         desktop.back = nil
         guard let target = kept ?? makeSurface(width: width, height: height) else { return }
         let dabs = simulation.dabsVersion
+        let revision = desktop.revision
         let first = desktop.front == nil
         desktop.drawing = true
         let drawn = renderer.draw(level: level, veil: veil, dabs: simulation.dabs, specks: simulation.specks, dabsSize: simulation.dabsSize, dabsVersion: dabs, into: target.texture,
                                   screen: SIMD2(Float(size.width), Float(size.height))) { [weak self, weak desktop] in
             guard let self, let desktop else { return }
             desktop.drawing = false
+            guard self.wanted, self.frost, desktop.revision == revision else { return }
             // The first snow comes in softly; after that each picture is drawn so soon after the last that it differs
             // by less than the eye can tell, and just takes its place. The picture going is drawn into next.
             if first { appear(desktop.window.snow) }

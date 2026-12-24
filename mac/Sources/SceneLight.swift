@@ -49,7 +49,7 @@ final class SceneLight {
     }
 
     private func updateWallpaper(screen: NSScreen?) {
-        guard let screen, let url = NSWorkspace.shared.desktopImageURL(for: screen) else {
+        guard let screen, let url = Wallpaper.imageURL(on: screen) else {
             wallpaperTint = .zero
             return
         }

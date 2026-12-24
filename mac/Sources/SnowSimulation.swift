@@ -1363,7 +1363,13 @@ final class SnowSimulation {
     /// A gust is clearing the snow, the picture's too.
     var pictureCleared: () -> Void = {}
     /// Snow lies in the wallpaper's picture: Accumulate's Wallpaper.
-    var pictureFrost = true
+    var pictureFrost = true {
+        didSet {
+            guard oldValue && !pictureFrost else { return }
+            pictureLevel = 0
+            resetPictureMarks()
+        }
+    }
     /// The flakes fall into the wallpaper's depth, hidden behind what is nearer: Deep Interaction.
     var pictureDepth = true
     /// The snow in the picture is melting away with nothing falling: the simulation goes on until it is gone.
@@ -1403,6 +1409,21 @@ final class SnowSimulation {
     private(set) var airVersion = 0
     var airSize: (width: Int, height: Int) { air.isEmpty ? (0, 0) : (terrainCells.width, terrainCells.height) }
 
+    /// Drop the old surface's flakes immediately, even if the simulation is asleep.
+    private func resetPictureMarks() {
+        pictureVeil = 0
+        dabAmount = Array(repeating: 0, count: terrainNear.count)
+        dabs = Array(repeating: 0, count: terrainNear.count)
+        speckAmount = dabAmount
+        speckShown = dabAmount
+        speckGap = dabAmount
+        specksEasing = false
+        specks = dabs
+        dabsTouched = false
+        dabsVersion += 1
+        hasDabs = false
+    }
+
     /// The surfaces of the wallpaper now shown, for the flakes to fall among, and its light; nil for none.
     func setPicture(_ fresh: WallpaperTerrain?, light: WallpaperLight? = nil) {
         guard fresh != terrain else { return }
@@ -1424,15 +1445,7 @@ final class SnowSimulation {
         }
         terrain = fresh
         terrainNear = fresh.map { [UInt8]($0.near) } ?? []
-        dabAmount = Array(repeating: 0, count: terrainNear.count)
-        dabs = Array(repeating: 0, count: terrainNear.count)
-        speckAmount = dabAmount
-        speckShown = dabAmount
-        speckGap = dabAmount
-        specksEasing = false
-        specks = dabs
-        dabsVersion += 1
-        hasDabs = false
+        resetPictureMarks()
         pictureTop = 0
         terrainCells = (fresh?.width ?? 0, fresh?.height ?? 0, max(fresh?.cell ?? 1, 1))
         terrainSpan = (fresh?.far ?? 0, fresh?.close ?? 1)
