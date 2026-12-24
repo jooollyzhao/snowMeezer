@@ -13,9 +13,9 @@ final class MenuWindPad: NSView {
     }
 
     /// Shows the wind wandering on its own, as it blows over the snow, until dragged.
-    var wanders = false {
+    var wanderingWind: WanderingWind? {
         didSet {
-            if wanders { followWandering() }
+            followWandering()
             updateTimer()
         }
     }
@@ -23,7 +23,7 @@ final class MenuWindPad: NSView {
     /// Whether the menu is open: only then does the wandering wind need following.
     var showing = false {
         didSet {
-            if showing && wanders { followWandering() }
+            if showing { followWandering() }
             updateTimer()
         }
     }
@@ -70,7 +70,7 @@ final class MenuWindPad: NSView {
     }
 
     private func updateTimer() {
-        let live = wanders && showing
+        let live = wanderingWind != nil && showing
         guard live != (timer != nil) else { return }
         timer?.invalidate()
         timer = nil
@@ -81,7 +81,7 @@ final class MenuWindPad: NSView {
     }
 
     private func followWandering() {
-        wind = Wind.wandering(at: ProcessInfo.processInfo.systemUptime)
+        if let wanderingWind { wind = wanderingWind.sample(at: ProcessInfo.processInfo.systemUptime) }
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -123,10 +123,7 @@ final class MenuWindPad: NSView {
     }
 
     private func set(_ next: Wind) {
-        if wanders {
-            wanders = false
-            stoppedWandering?()
-        }
+        if wanderingWind != nil { stoppedWandering?() }
         guard next != wind else { return }
         wind = next
         changed?(next)

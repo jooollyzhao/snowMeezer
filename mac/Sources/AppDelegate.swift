@@ -23,6 +23,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var windPadItem: NSMenuItem!
     private let windButtons = MenuWindButtons()
     private var windButtonsItem: NSMenuItem!
+    private var windIntervalItem: NSMenuItem!
+    private var wanderingWind: WanderingWind? {
+        didSet {
+            windPad.wanderingWind = wanderingWind
+            for snow in screens { snow.simulation.wanderingWind = wanderingWind }
+        }
+    }
     private var accumulateItem: NSMenuItem!
     private let accumulateRow = MenuDisclosure()
     private var surfacesItem: NSMenuItem!
@@ -61,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Preferences.registerDefaults()
+        if Preferences.windRandom { wanderingWind = WanderingWind(interval: Preferences.windInterval) }
         guard let device = Self.lowPowerDevice() ?? MTLCreateSystemDefaultDevice() else {
             NSApp.terminate(nil)
             return
@@ -112,6 +120,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 surfaces.union(Preferences.depth ? .wallpaper : [])
             }) {
                 snow.simulation.snowfallHeld = snowfallHeld
+                snow.simulation.wanderingWind = wanderingWind
                 snow.simulation.snowfallReleased = { [weak self] in self?.releaseSnowfall() }
                 snow.halloween = halloween
                 snow.newYear = newYear
@@ -185,6 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             windRow.open.toggle()
             windPadItem.isHidden = !windRow.open
             windButtonsItem.isHidden = !windRow.open
+            refreshWindInterval()
         }
         windPad.changed = { [unowned self] wind in
             Preferences.wind = wind
@@ -203,6 +213,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         windButtonsItem.view = windButtons
         windButtonsItem.isHidden = true
         menu.addItem(windButtonsItem)
+        let intervals = NSMenu()
+        for interval in WanderingWind.Interval.allCases {
+            let choice = add("\(interval.rawValue) 秒", #selector(chooseWindInterval(_:)), to: intervals)
+            choice.tag = interval.rawValue
+        }
+        windIntervalItem = menu.addItem(withTitle: "换向间隔", action: nil, keyEquivalent: "")
+        windIntervalItem.submenu = intervals
+        refreshWindInterval()
         let modes = NSMenu()
         modes.autoenablesItems = false
         mixedItem = toggle(tr("mixed"), #selector(toggleMixed), to: modes)
@@ -258,12 +276,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         opacitySlider.value = Preferences.fallingOpacity
         opacityRow.summary = MenuSlider.percent(Preferences.fallingOpacity)
         opacityRow.fit(opacityItem.title, least: 0)
-        if !Preferences.windRandom { windPad.wind = Preferences.wind }
-        windPad.wanders = Preferences.windRandom
-        windButtons.isRandom = Preferences.windRandom
-        windRow.summary = Preferences.windRandom ? tr("random") : Preferences.wind.summary
+        refreshWindControls()
         windRow.fit(windItem.title, least: 0)
-        refreshWindReset()
         let modes = Mode.allCases.filter(Preferences.modes.contains)
         mixedItem.state = Preferences.mixed ? .on : .off
         for (item, mode) in modeItems { item.state = modes.contains(mode) ? .on : .off }
@@ -303,15 +317,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Lets the wind wander on its own, or has it blow as set.
     private func wander(_ on: Bool) {
         Preferences.windRandom = on
+        wanderingWind = on ? WanderingWind(interval: Preferences.windInterval) : nil
+        if !on { for snow in screens { snow.simulation.wind = Preferences.wind.vector } }
+        refreshWindControls()
+    }
+
+    private func refreshWindControls() {
+        let on = wanderingWind != nil
         windButtons.isRandom = on
-        windPad.wanders = on
         if !on { windPad.wind = Preferences.wind }
-        for snow in screens {
-            snow.simulation.windWanders = on
-            if !on { snow.simulation.wind = Preferences.wind.vector }
-        }
-        windRow.summary = on ? tr("random") : Preferences.wind.summary
+        refreshWindInterval()
         refreshWindReset()
+    }
+
+    private func refreshWindInterval() {
+        windIntervalItem.isHidden = !windRow.open || wanderingWind == nil
+        guard let wanderingWind else {
+            windRow.summary = Preferences.wind.summary
+            return
+        }
+        let seconds = wanderingWind.interval.rawValue
+        windRow.summary = "\(tr("random")) · \(seconds) 秒"
+        windIntervalItem.title = "换向间隔 · \(seconds) 秒"
+        for item in windIntervalItem.submenu?.items ?? [] {
+            item.state = item.tag == seconds ? .on : .off
+        }
+    }
+
+    @objc private func chooseWindInterval(_ sender: NSMenuItem) {
+        guard let next = WanderingWind.Interval(rawValue: sender.tag),
+              let current = wanderingWind, next != current.interval else { return }
+        Preferences.windInterval = next
+        wanderingWind = current.retimed(to: next, at: ProcessInfo.processInfo.systemUptime)
+        refreshWindInterval()
     }
 
     /// Back to the default: calm, set by hand.

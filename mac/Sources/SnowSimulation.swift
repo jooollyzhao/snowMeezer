@@ -496,7 +496,7 @@ final class SnowSimulation {
     /// along; up, it holds the fall back, and down, it drives it.
     var wind: SIMD2<Float> = .zero
     /// The wind wanders on its own, alike on every display, and `wind` follows it.
-    var windWanders = false
+    var wanderingWind: WanderingWind?
     /// Screen edges with no display past them: a window slid past one leaves its snow heaped against the edge.
     var walls: (left: Bool, right: Bool) = (false, false)
     /// Side edges past which lies a display with snow of its own that windows span onto: snow on a window reaching
@@ -895,7 +895,7 @@ final class SnowSimulation {
         leafBudget = nil
 
         releaseScattered()
-        if windWanders { wind = Wind.wandering(at: ProcessInfo.processInfo.systemUptime).vector }
+        if let wanderingWind { wind = wanderingWind.sample(at: ProcessInfo.processInfo.systemUptime).vector }
         slideWind = abs(slideWind) < 1 ? 0 : slideWind * exp(-dt / slideCalm)
         expireParking()
         for ledge in ledgeList { carry(ledge, dt: dt) }

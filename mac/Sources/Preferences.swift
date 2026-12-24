@@ -54,6 +54,7 @@ enum Preferences {
     private static let windKey = "wind"
     private static let windDirectionKey = "windDirection"
     private static let windRandomKey = "windRandom"
+    private static let windIntervalKey = "windIntervalSeconds"
 
     static func registerDefaults() {
         let calm = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -239,6 +240,11 @@ enum Preferences {
     static var windRandom: Bool {
         get { defaults.bool(forKey: windRandomKey) }
         set { defaults.set(newValue, forKey: windRandomKey) }
+    }
+
+    static var windInterval: WanderingWind.Interval {
+        get { WanderingWind.Interval(rawValue: defaults.integer(forKey: windIntervalKey)) ?? .normal }
+        set { defaults.set(newValue.rawValue, forKey: windIntervalKey) }
     }
 
     /// Drawn at the display's highest rate all the time, instead of only while something is pushed around.
