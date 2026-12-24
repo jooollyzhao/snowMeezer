@@ -10,6 +10,8 @@
 
 *演示使用 snowMeezer 1.1.0 的雪景与角色动画。背景、日历、时钟和 Dock 为模拟桌面。实际使用时，你的墙纸和窗口会保留原样。*
 
+**原画与改绘**　暹罗猫与蓝围巾雪人的原画署名为 **@Jemua就是芥末啦**（小红书号 4970096268）。snowMeezer 是基于这组插画的非商业二次创作。[查看原画与代码来源](#原画与动画)
+
 ## 第一次下雪
 
 需要 **macOS 14 或更高版本**，支持 Apple 芯片和 Intel Mac，需要 Metal。解压 ZIP，把 `snowMeezer.app` 拖进「应用程序」，双击打开。它住在屏幕右上角的雪花菜单里。
@@ -58,9 +60,9 @@ open build/snowMeezer.app
 
 ## 原画与动画
 
-**暹罗猫与蓝围巾雪人的原画署名为 @Jemua就是芥末啦（小红书号 4970096268）。** 署名依据为「大雪」插画落款和系列图水印。猫咪的脸部特征、冬装和万圣节造型均来自这组插画。
+原画署名来自《大雪》插画的落款和系列图水印。猫咪的脸部特征、冬装和万圣节造型均来自这组插画。按项目维护者了解的原作者使用说明，本项目遵循**非商用、可二改**的范围制作。
 
-snowMeezer 根据原画编写了 [角色绘制](mac/Sources/KittenArt.swift)、[服饰](mac/Sources/Costumes.swift)、[雪人](mac/Sources/Scarf.swift)、[动作](mac/Sources/Kittens.swift)和[梯子](mac/Sources/LadderArt.swift)代码。应用图标和演示图也使用了这些角色。仓库未收录原图。代码许可不代表原画作者授予了角色或插画的使用权。
+snowMeezer 根据原画编写了 [角色绘制](mac/Sources/KittenArt.swift)、[服饰](mac/Sources/Costumes.swift)、[雪人](mac/Sources/Scarf.swift)、[动作](mac/Sources/Kittens.swift)和[梯子](mac/Sources/LadderArt.swift)代码。应用图标和演示图也使用了这些角色。仓库未收录原图。代码许可不涵盖原画和角色形象。如需另行使用，请以原画作者的说明为准。
 
 ## 代码来源与许可
 
