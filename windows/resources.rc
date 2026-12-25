@@ -1,0 +1,28 @@
+#include <windows.h>
+101 ICON "assets/app.ico"
+201 RCDATA "assets/cast.png"
+202 RCDATA "../mac/Resources/snow.png"
+1 RT_MANIFEST "app.manifest"
+1 VERSIONINFO
+FILEVERSION 1,1,2,0
+PRODUCTVERSION 1,1,2,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "ProductName","snowMeezer\0"
+   VALUE "FileDescription","snowMeezer - Winter on your desktop\0"
+   VALUE "FileVersion","1.1.2.0\0"
+   VALUE "ProductVersion","1.1.2\0"
+   VALUE "OriginalFilename","snowMeezer.exe\0"
+   VALUE "LegalCopyright","Noncommercial. See NOTICES.txt and LICENSE.txt\0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation",0x0409,1200
+ END
+END

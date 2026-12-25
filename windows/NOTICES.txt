@@ -1,0 +1,25 @@
+雪团子 · snowMeezer 1.1.2 for Windows x64
+仅供非商业使用 / Noncommercial use only
+https://github.com/jooollyzhao/snowMeezer
+
+Required Notice: Copyright 2026 Mykhailo Bezruchko (https://github.com/mbezruchko/Snowhush)
+
+Snowhush
+https://github.com/mbezruchko/Snowhush/tree/c2f3da8bda5ba172bdf708a5c17d8afc6b7a2cce
+The Windows version reuses the snow grain texture and adapts snow lighting and
+wind from snowMeezer's Snowhush-based Mac version. Window tracking references
+Snowhush's Windows implementation. This version has its own C++ simulation,
+Win32 shell, CPU renderer, taskbar stages and character choreography.
+PolyForm Noncommercial License 1.0.0. See LICENSE.txt.
+
+SnowTale
+https://github.com/zeyu-snowtale/SnowTale/tree/55524ebb2b6dee7c82551109753477957b56e139
+The ladder mechanic was inspired by SnowTale. See LICENSE-SnowTale.txt.
+Copyright (c) 2026 Shi Yike
+Copyright (c) 2026 SnowTale Contributors
+
+角色原画与动画
+暹罗猫与蓝围巾雪人的原画署名为 @Jemua就是芥末啦（小红书号 4970096268）。
+署名依据为《大雪》插画落款及系列图片水印。本项目根据这组插画做非商业二次创作。
+Windows 角色动画帧由 snowMeezer 的 Mac 版绘图代码生成。未打包原始插画。
+代码许可不涵盖原画和角色形象。如需另行使用，请以原画作者的说明为准。
