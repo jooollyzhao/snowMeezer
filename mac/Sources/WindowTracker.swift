@@ -78,6 +78,10 @@ final class WindowTracker {
     /// The Dock's windows (the Dock itself, the ⌘Tab switcher) hide snow behind them but don't collect any.
     private let coverOnlyOwners: Set<String> = ["Dock"]
     private var previous: [WindowSurface] = []
+    // After a display change the simulation can still hold the last surfaces.
+    // An empty first snapshot is meaningful, even when previous was reset.
+    private var needsSnapshot = true
+    private(set) var dockElsewhere = false
     private var lastQuery: CFTimeInterval = 0
     private var lastChange: CFTimeInterval = -10
     /// When an auto-hidden Dock came out; nil while it is away.
@@ -175,7 +179,7 @@ final class WindowTracker {
         // A sliding Space is followed every frame, its snow riding on the windows with no smoothing.
         // Turned to hide by itself, a Dock that stayed out slides away at once: the slow polls would let its snow hang.
         let dockTurnedToHide = dockStays && Dock.autoHides
-        guard minimizing || bannerMoving || now < slidingUntil || interval >= (closely ? 1.0 / 62 : 0.2) || dockTurnedToHide || (Self.slideMayStart && watchedMoved()) else { return nil }
+        guard needsSnapshot || minimizing || bannerMoving || now < slidingUntil || interval >= (closely ? 1.0 / 62 : 0.2) || dockTurnedToHide || (Self.slideMayStart && watchedMoved()) else { return nil }
         lastQuery = now
         let before = windowFrames
         let surfaces = query(now: now)
@@ -196,7 +200,8 @@ final class WindowTracker {
             ahead = 0
         }
         // Snow drawn ahead of a Space that has just stopped still has to settle back onto its windows.
-        guard surfaces != previous || ahead != lead || shift != nil else { return nil }
+        guard needsSnapshot || surfaces != previous || ahead != lead || shift != nil else { return nil }
+        needsSnapshot = false
         lead = ahead
         let vanished = Set(previous.map(\.id)).subtracting(surfaces.map(\.id))
         let dockGone = vanished.intersection(previous.filter(\.isDock).map(\.id))
@@ -322,10 +327,22 @@ final class WindowTracker {
     }
 
     func reset() {
+        Self.shared = nil
+        invalidateDock()
         previous = []
         windowFrames = [:]
         watched = nil
         covers = []
+    }
+
+    func invalidateDock() {
+        needsSnapshot = true
+        dockShownAt = nil
+        dockHides = false
+        dockStays = false
+        dockWasOut = false
+        sinkingDock = nil
+        dockElsewhere = false
     }
 
     /// Whether the watched window left the place the last poll found it, by a look at it alone: a fraction of the
@@ -410,10 +427,10 @@ final class WindowTracker {
         return CGPoint(x: location.x, y: primaryHeight - location.y)
     }
 
-    /// The Dock's shelf while it is out, nil while it is away or leaving. `window` is the Dock's window.
-    private func dockShelf(now: CFTimeInterval, window: CGRect) -> CGRect? {
+    /// The selected display's shelf while the Dock is out, nil while it is away or leaving.
+    private func dockShelf(now: CFTimeInterval, reserved: CGRect?) -> CGRect? {
         dockStays = false
-        guard let room = Dock.room(on: screen, window: window) else {
+        guard let room = Dock.room(on: screen, reserved: reserved) else {
             dockShownAt = nil
             return nil
         }
@@ -528,6 +545,17 @@ final class WindowTracker {
     private func query(now: CFTimeInterval) -> [WindowSurface] {
         guard screen.width > 0 else { return [] }
         let list = Self.windowList(now: now)
+        // Resolve one owner from the entire list before filtering by screen.
+        // The system's reserved rectangle can lag behind the live Dock window.
+        let reserved = Dock.reserved
+        let candidates = list.compactMap { entry -> DockPlacement.Window? in
+            guard entry.layer == dockLevel, let pid = entry.pid, let id = entry.id, id != 0,
+                  let rect = entry.bounds, let alpha = entry.alpha, alpha > 0.3,
+                  entry.owner == "Dock" || Dock.isHost(pid) else { return nil }
+            return (id, rect, alpha)
+        }
+        let placement = DockPlacement.resolve(screens: displays.displayBounds, windows: candidates, reserved: reserved)
+        dockElsewhere = placement.map { $0.screen != screen } ?? false
         currentSpaceRead = false
         raised = raised.filter { now - $0.value.at < 2 }
         learnRadii(of: list)
@@ -585,6 +613,7 @@ final class WindowTracker {
             let pictureInPicture = layer > 0 && isPictureInPicture(pid: pid)
             let shelf = layer == dockLevel && (owner == "Dock" || Dock.isHost(pid))
             if shelf {
+                guard placement?.screen == screen, placement?.window == id else { continue }
                 if fullScreenInView {
                     sinkingDock = id
                     continue
@@ -592,7 +621,7 @@ final class WindowTracker {
                 // The Dock's window spans the screen the Dock is on; only its shelf along the bottom catches snow.
                 if !bounds.insetBy(dx: 1, dy: 1).intersects(screen) { continue }
                 dockListed = true
-                guard let dock = dockShelf(now: now, window: bounds) else { continue }
+                guard let dock = dockShelf(now: now, reserved: reserved) else { continue }
                 bounds = dock
                 dockOut = true
             }
@@ -673,9 +702,9 @@ final class WindowTracker {
         }
         // Locale-independent path if the window list omits the shelf. Never put a
         // second copy on the neighbouring screen. Hidden shelves need a live window.
-        if !dockListed, !fullScreenInView, !Dock.autoHides, collects.contains(.dock),
-           let r = Dock.reserved, abs(r.maxY - screen.maxY) < 2, r.midX >= screen.minX,
-           r.midX < screen.maxX, r.width > 80, r.width > r.height, r.height >= 25 {
+        if placement?.screen == screen, placement?.window == nil,
+           !fullScreenInView, !Dock.autoHides, collects.contains(.dock),
+           let r = reserved, r.width > 80, r.width > r.height, r.height >= 25 {
             let box = Dock.shelf(in: r)
             let frame = CGRect(x: box.minX - screen.minX, y: screen.maxY - box.maxY, width: box.width, height: box.height)
             surfaces.append(WindowSurface(id: .max - 8, frame: frame, blockers: [], cover: [],
@@ -1225,20 +1254,22 @@ private enum Dock {
     /// The room the Dock keeps along the bottom of `screen`, nil while it keeps none there. As the Dock moves to
     /// another display its window moves at once, but the reserved room stays on the previous display for a while:
     /// once the window covers this display alone, the Dock keeps the same room here, centred.
-    static func room(on screen: CGRect, window: CGRect) -> CGRect? {
+    static func room(on screen: CGRect, reserved: CGRect?) -> CGRect? {
         guard let reserved else {
             // SnowTale-style width estimate is used only if SkyLight has gone away.
-            guard let local = NSScreen.screens.first(where: { $0.frame.minX == screen.minX && $0.frame.size == screen.size }),
+            let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
+            guard let local = NSScreen.screens.first(where: { $0.frame.minX == screen.minX && $0.frame.size == screen.size && primaryHeight - $0.frame.maxY == screen.minY }),
                   local.visibleFrame.minY - local.frame.minY > 16 else { return nil }
             let w = estimateFullDockWidth(screenWidth: screen.width)
             let h = local.visibleFrame.minY - local.frame.minY
             return CGRect(x: screen.midX - w/2, y: screen.maxY - h, width: w, height: h)
         }
         guard reserved.width > reserved.height else { return nil }
-        if abs(reserved.maxY - screen.maxY) < 2 && reserved.midX >= screen.minX && reserved.midX <= screen.maxX {
+        if DockPlacement.contains(reserved, on: screen) {
             return reserved
         }
-        guard reserved.width > reserved.height, screen.insetBy(dx: -2, dy: -2).contains(window) else { return nil }
+        // The live window has already moved. Reuse only the size until the
+        // window server updates the origin of the reserved rectangle.
         let width = min(reserved.width, screen.width)
         return CGRect(x: screen.midX - width / 2, y: screen.maxY - reserved.height, width: width, height: reserved.height)
     }

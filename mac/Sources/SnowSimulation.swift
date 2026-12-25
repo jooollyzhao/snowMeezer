@@ -810,6 +810,16 @@ final class SnowSimulation {
         return max(1.25,top - min(2.1,top*0.34))
     }
     var dockSnow: SnowLayer? { ledgeList.first(where: { $0.isDock }) }
+
+    /// A display handoff is not an auto-hide. Discard only this shelf's snow
+    /// and attached effects without dropping the old pile onto the desktop.
+    func removeDepartedDock() {
+        for id in ledges.compactMap({ $0.value.isDock ? $0.key : nil }) {
+            _ = takeWindow(id)
+        }
+        kittens.reset()
+        firstShelf = true
+    }
     var windowSnow: [SnowLayer] { ledgeList.filter { !$0.isDock } }
     func startWinter() {
         guard intensity > 0, flakes.isEmpty, modes.contains(.snow) else { return }

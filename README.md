@@ -59,6 +59,8 @@
 
 雪花和猫咪会让鼠标点击穿过。墙纸景深在 Mac 本机计算。积雪位置可分别选择屏幕底边、程序坞、窗口、小组件、墙纸和桌面选择框。默认在全屏应用中隐藏。
 
+接了多块显示器时，Dock 换到另一块屏幕，原屏上的 Dock 积雪和角色会一起收起。普通窗口上沿和屏幕底边的积雪独立保留。
+
 部分航拍或轮换墙纸只向应用提供系统默认图片。遇到这种情况，snowMeezer 会在对应屏幕上跳过墙纸积雪和景深，避免把另一张图的山脊画在桌面上。飘雪、窗口和 Dock 积雪照常工作。换回可识别的静态图片后，应用会按原有设置恢复墙纸效果。
 
 开启「随机」后，风向默认每 20 秒换一次，其中最后 4 秒平滑转向。可以改成 10 秒或 45 秒，重启后会记住选择。所有屏幕同步换向。拖动风向盘可以随时切回手动。
@@ -82,6 +84,7 @@ open build/snowMeezer.app
 ```sh
 ./build.sh --test
 ./build/snowMeezer-Test.app/Contents/MacOS/snowMeezer --check-login-item
+./build/snowMeezer-Test.app/Contents/MacOS/snowMeezer --check-dock
 ./build/snowMeezer-Test.app/Contents/MacOS/snowMeezer --journeys
 ./build/snowMeezer-Test.app/Contents/MacOS/snowMeezer --studio
 ```

@@ -160,6 +160,16 @@ final class ScreenSnow {
             window.notificationLevel = tracked ? tracker.notificationLevel : nil
             watchForFullScreen(now: now, tracked: tracked)
             guard tracked else { return nil }
+            if let update {
+                if tracker.dockElsewhere {
+                    relinquishDock()
+                } else if update.surfaces.contains(where: \.isDock) {
+                    // The other screen may be idle or waiting for its next slow poll.
+                    for other in displays.snows where other !== self {
+                        if other.relinquishDock() { other.tracker.invalidateDock() }
+                    }
+                }
+            }
             forgetClosed(now: now)
             for (id, display) in update?.handed ?? [:] { displays.hand(id, from: self, to: display) }
             self.simulation.windowFrames = tracker.covers.map { SIMD4(Float($0.minX), Float($0.minY), Float($0.maxX), Float($0.maxY)) }
@@ -283,6 +293,90 @@ final class ScreenSnow {
         simulation.windowFrames = []
         tracker.reset()
     }
+
+    @discardableResult
+    private func relinquishDock() -> Bool {
+        guard simulation.dockSnow != nil || dock.height > 1 ||
+                !simulation.kittens.cats.isEmpty || !simulation.kittens.friendFrame.isEmpty else { return false }
+        simulation.removeDepartedDock()
+        kittens.display(simulation.kittens)
+        renderer.clearDepartedDock()
+        return true
+    }
+
+    #if DIAGNOSTICS
+    static func checkDockHandoff() {
+        DockPlacement.checkMoves()
+        Preferences.registerDefaults()
+        KittenTroupe.count = 6
+        KittenTroupe.roam = true
+        KittenTroupe.friend = true
+        let displays = Displays()
+        displays.update(screens: NSScreen.screens)
+        let device = MTLCreateSystemDefaultDevice()!
+        defer {
+            displays.snows.forEach { $0.close() }
+            displays.snows.removeAll()
+        }
+        for screen in NSScreen.screens {
+            let snow = ScreenSnow(screen: screen, device: device, displays: displays, surfaces: { [.dock] })!
+            snow.stepAside(true)
+            displays.snows.append(snow)
+            let sim = snow.simulation
+            let shelf = WindowSurface(id: 21, frame: CGRect(x: 205, y: 6, width: screen.frame.width - 410, height: 51),
+                                      blockers: [], cover: [], cornerRadius: 20, cornerExponent: 2.5, isDock: true, sweeps: false)
+            let ordinary = WindowSurface(id: 31, frame: CGRect(x: 10, y: 128, width: 360, height: 210),
+                                         blockers: [], cover: [], cornerRadius: 16, cornerExponent: 2.5, isDock: false, sweeps: false)
+            sim.updateWindows([ordinary, shelf], interval: 0.1)
+            sim.freshCoat()
+            let ground = sim.pileTop
+            let window = sim.windowSnow.first!
+            let heights = window.heights
+            for _ in 0..<240 {
+                sim.kittens.step(dt: 1 / 30, mouse: V2(-999, -999), simulation: sim)
+                if sim.kittens.ladder != nil { break }
+            }
+            snow.kittens.display(sim.kittens)
+            precondition(!sim.kittens.cats.isEmpty && !sim.kittens.friendFrame.isEmpty)
+            if sim.kittens.canTravel { precondition(sim.kittens.ladder != nil) }
+            _ = snow.dock.nextFrame(reaching: 100)
+            precondition(snow.dock.height == 160)
+            precondition(snow.relinquishDock())
+            precondition(snow.dock.height == 1 && sim.dockSnow == nil && sim.kittens.cats.isEmpty)
+            precondition(sim.kittens.ladder == nil && sim.kittens.toss == nil && sim.kittens.friendFrame.isEmpty)
+            precondition(snow.kittens.layer!.sublayers!.allSatisfy { $0.isHidden })
+            precondition(sim.windowSnow.first === window && window.heights == heights && sim.pileTop == ground)
+            precondition(!snow.relinquishDock())
+
+            // With no ordinary windows, a reset must still deliver an empty snapshot.
+            sim.updateWindows([shelf], interval: 0.1)
+            snow.tracker.collects = []
+            snow.tracker.reset()
+            let empty = snow.tracker.poll(now: CACurrentMediaTime(), eager: false)!
+            precondition(!empty.surfaces.contains(where: \.isDock))
+            sim.updateWindows(empty.surfaces, interval: empty.interval)
+            precondition(sim.dockSnow == nil)
+            print("PASS Dock strip 160 -> 1, sprites and empty snapshot on", screen.frame.size)
+
+            // Recreate the reported double shelf without moving the user's pointer.
+            sim.updateWindows([shelf], interval: 0.1)
+            _ = snow.dock.nextFrame(reaching: 100)
+            snow.tracker.reset()
+        }
+        // Reconcile the duplicates from the real window list, through the render callback.
+        let now = CACurrentMediaTime()
+        for snow in displays.snows {
+            let update = snow.renderer.windowSurfaces(now)!
+            snow.simulation.updateWindows(update.surfaces, interval: update.interval)
+        }
+        let owners = displays.snows.filter { $0.simulation.dockSnow != nil }
+        precondition(owners.count <= 1)
+        if let owner = owners.first {
+            precondition(displays.snows.allSatisfy { $0 === owner || $0.dock.height == 1 })
+            print("PASS live Dock on", owner.screen.frame, "strip heights", displays.snows.map { $0.dock.height })
+        }
+    }
+    #endif
 
     /// Going full screen, an app adds its Space as the move starts, though it is the current one only once the app is
     /// in. Swiped between a desktop and a full-screen app, the snow follows the desktop: as much of it shows as the

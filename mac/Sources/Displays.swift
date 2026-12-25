@@ -16,6 +16,7 @@ final class Displays {
     /// Windows can lie across displays, which share their Spaces instead of each having its own.
     private(set) var spanning = false
     private var displays: [Display] = []
+    var displayBounds: [CGRect] { displays.map(\.bounds) }
     private var spaces: (time: CFTimeInterval, current: [String: UInt64]?) = (-10, nil)
 
     func update(screens: [NSScreen]) {

@@ -240,6 +240,15 @@ final class Renderer: NSObject, MTKViewDelegate {
         dockDrawn = false
     }
 
+    /// The old display may not draw another main frame. Clear the dedicated
+    /// strip now, on the same queue as its last pending snow frame.
+    func clearDepartedDock() {
+        guard let dockOverlay, dockOverlay.height > 1 || dockDrawn,
+              let commandBuffer = queue.makeCommandBuffer() else { return }
+        clearDock(into: commandBuffer)
+        commandBuffer.commit()
+    }
+
     func draw(in view: MTKView) {
         let now = CACurrentMediaTime()
         let dt = lastTime > 0 ? Float(min(now - lastTime, 0.05)) : 1.0 / 60
