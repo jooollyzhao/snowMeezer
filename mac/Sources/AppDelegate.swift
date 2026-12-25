@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var halloween = false
     private var newYear = false
     private var statusItem: NSStatusItem!
+    private let loginItem = LoginItem()
     private let intensitySlider = MenuSlider(range: 0...1)
     private let opacitySlider = MenuSlider(range: Preferences.opacityRange, captioned: false)
     private var opacityItem: NSMenuItem!
@@ -249,6 +250,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         screenshotsItem = toggle(tr("screenshots"), #selector(toggleScreenshots), to: settings)
         maxPerformanceItem = toggle(tr("performance"), #selector(toggleMaxPerformance), to: settings)
         menu.addItem(withTitle: tr("settings"), action: nil, keyEquivalent: "").submenu = settings
+        menu.addItem(loginItem.item)
         menu.addItem(withTitle: tr("quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         item.menu = menu
@@ -271,6 +273,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        loginItem.refresh()
         refreshKittenMenu()
         intensitySlider.value = Preferences.intensity
         opacitySlider.value = Preferences.fallingOpacity

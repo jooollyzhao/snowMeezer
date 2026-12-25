@@ -2,9 +2,15 @@
 
 雪落在窗口上沿，也在 Mac 的 Dock 或 Windows 的任务栏上堆起一排小雪坡。小猫搭起木梯，爬上去打雪仗。把鼠标往猫咪身边挪一挪，它会抬头看你。
 
-**[下载 Mac 免安装版](https://github.com/jooollyzhao/snowMeezer/releases/latest/download/snowMeezer-macOS-Universal.zip)**　·　**[下载 Windows x64 预览版](https://github.com/jooollyzhao/snowMeezer/releases/download/windows-v1.1.2/snowMeezer-Windows-x64.zip)**　·　[版本记录](https://github.com/jooollyzhao/snowMeezer/releases)
+**[下载 Mac 免安装版](https://github.com/jooollyzhao/snowMeezer/releases/latest/download/snowMeezer-macOS-Universal.zip)**　·　**[下载 Windows x64 预览版](https://github.com/jooollyzhao/snowMeezer/releases/download/windows-v1.1.3/snowMeezer-Windows-x64.zip)**　·　[版本记录](https://github.com/jooollyzhao/snowMeezer/releases)
 
 **原画与改绘**　暹罗猫与蓝围巾雪人的原画署名为 **@Jemua就是芥末啦**（小红书号 4970096268）。snowMeezer 是基于这组插画的非商业二次创作。[查看原画与代码来源](#原画与动画)
+
+## 开机自启动
+
+从 1.1.3 起，两个版本都可以在当前用户登录后自动打开，**默认关闭**。点击 Mac 菜单栏的雪花，或 Windows 通知区域的小猫，直接勾选「开机自启动」。再次点击即可关闭。只选「退出」会保留下次登录时的启动设置。
+
+在 Mac 上，若菜单显示「待允许」，点击它即可前往系统设置中的「登录项」。在 Windows 上，请先把解压后的文件夹放在固定位置。移动程序后，打开新位置的程序，再点「开机自启动」即可更新快捷方式。
 
 ## Windows · 任务栏上的雪台
 
@@ -18,7 +24,7 @@
 
 任务栏通常占满屏幕宽度，所以两侧各加了一座小雪台。猫咪会在任务栏上沿和雪台之间架梯往返。每屏默认六只，最多八只。想让它们都在下沿散步，可以在「暹罗猫和雪人」里关掉「两侧雪台与木梯」。
 
-预览版未签名，已完成交叉编译和动画模拟测试，尚未在 Windows 实机验证。当前只做降雪，暂不含墙纸景深、墙纸积雪及其他天气。[使用和构建说明](windows/README.md) · [发布说明与校验值](https://github.com/jooollyzhao/snowMeezer/releases/tag/windows-v1.1.2)
+预览版未签名，已完成交叉编译和动画模拟测试，尚未在 Windows 实机验证。当前只做降雪，暂不含墙纸景深、墙纸积雪及其他天气。[使用和构建说明](windows/README.md) · [发布说明与校验值](https://github.com/jooollyzhao/snowMeezer/releases/tag/windows-v1.1.3)
 
 ## Mac · Dock 上的第一场雪
 
@@ -71,10 +77,11 @@ cd mac
 open build/snowMeezer.app
 ```
 
-生成的通用包位于 `mac/build/snowMeezer-macOS-Universal.zip`。如果只想检查角色动作，可以在 `mac` 目录下编译本机测试版。第一项测试会模拟五种屏幕与程序坞宽度的组合，第二项需要图形桌面和 Metal，会把角色图和演示帧写入当前目录。
+生成的通用包位于 `mac/build/snowMeezer-macOS-Universal.zip`。在 `mac` 目录下编译本机测试版后，`--check-login-item` 用模拟服务检查菜单，不会改变实际登录项。`--journeys` 测试五种屏幕与程序坞宽度组合。`--studio` 需要图形桌面和 Metal，会把角色图和演示帧写入当前目录。
 
 ```sh
 ./build.sh --test
+./build/snowMeezer-Test.app/Contents/MacOS/snowMeezer --check-login-item
 ./build/snowMeezer-Test.app/Contents/MacOS/snowMeezer --journeys
 ./build/snowMeezer-Test.app/Contents/MacOS/snowMeezer --studio
 ```

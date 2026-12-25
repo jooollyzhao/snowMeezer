@@ -1,4 +1,4 @@
-雪团子 · snowMeezer 1.1.2
+雪团子 · snowMeezer 1.1.3
 非商业发布版 / Noncommercial release for macOS
 
 Required Notice: Copyright 2026 Mykhailo Bezruchko (https://github.com/mbezruchko/Snowhush)

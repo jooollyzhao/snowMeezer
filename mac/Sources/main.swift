@@ -8,6 +8,7 @@ if CommandLine.arguments.count > 1, CommandLine.arguments[1] == Wallpaper.readAr
 
 let app = NSApplication.shared
 #if DIAGNOSTICS
+if CommandLine.arguments.contains("--check-login-item") { LoginItem.checkMenu(); exit(0) }
 if CommandLine.arguments.contains("--journeys") { JourneyTests.run();exit(0) }
 if CommandLine.arguments.contains("--studio") {
     TestRender.checkEyes()

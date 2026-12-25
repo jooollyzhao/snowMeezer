@@ -15,14 +15,15 @@
 #include <stdexcept>
 #include <string>
 #include "paint.hpp"
+#include "login.hpp"
 
 using namespace meezer;
 using Microsoft::WRL::ComPtr;
 using std::wstring;
 namespace {
 constexpr wchar_t title[]=L"snowMeezer · 雪团子";
-constexpr wchar_t controlClass[]=L"snowMeezer.Tray.112";
-constexpr wchar_t layerClass[]=L"snowMeezer.Snow.112";
+constexpr wchar_t controlClass[]=L"snowMeezer.Tray.113";
+constexpr wchar_t layerClass[]=L"snowMeezer.Snow.113";
 constexpr UINT TrayEvent=WM_APP+1;
 const UINT explorerRestart=RegisterWindowMessageW(L"TaskbarCreated");
 HINSTANCE instance;
@@ -242,14 +243,14 @@ bool addIcon(){
     return (trayReady=Shell_NotifyIconW(NIM_ADD,&icon)!=FALSE);
 }
 
-enum Cmd { Pause=1, Coat,Clear, Ground,Windows,Friend,Roam,Play,HideFull,Ladder,Ball,About,Quit,
+enum Cmd { Pause=1, Coat,Clear, Ground,Windows,Friend,Roam,Play,HideFull,Ladder,Ball,About,Quit,Login,
            Count=100,Size=120,Dress=140,Intensity=160,Opacity=180,Breeze=200,Period=220 };
 constexpr int intervals[]={10,20,45};
 void command(int id){
     if(!id)return;
     if(id==Quit){DestroyWindow(controller);return;}
     if(id==About){
-        MessageBoxW(controller,L"snowMeezer 1.1.2  ·  Windows x64\n\n"
+        MessageBoxW(controller,L"snowMeezer 1.1.3  ·  Windows x64\n\n"
             L"暹罗猫与蓝围巾雪人原画  @Jemua就是芥末啦\n小红书号 4970096268\n\n"
             L"雪景参考 Snowhush，爬梯灵感来自 SnowTale。\n仅供非商业使用，详见随附的 NOTICES.txt。",title,MB_OK);return;
     }
@@ -326,21 +327,34 @@ void menu(){
     item(cats,Ladder,L"现在搭梯子",false,options.roam&&options.cats>0);
     item(cats,Play,L"猫咪打雪仗",options.play);
     item(cats,Ball,L"现在扔个雪球",false,options.play&&options.cats>1);
-    item(root,HideFull,L"全屏时隐藏",options.hideFull);sep(root);
+    item(root,HideFull,L"全屏时隐藏",options.hideFull);
+    auto startup=login::inspect(login::shortcut(),login::executable());
+    item(root,Login,startup==login::State::moved ? L"开机自启动（位置已变更）…" :
+         startup==login::State::conflict ? L"开机自启动（同名快捷方式）…" :
+         startup==login::State::unavailable ? L"开机自启动（无法读取）…" :
+         L"开机自启动",startup==login::State::on);
+    sep(root);
     item(root,About,L"关于 snowMeezer");item(root,Quit,L"退出");
     SetForegroundWindow(controller);
     int selected=TrackPopupMenu(root,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,pt.x,pt.y,0,controller,nullptr);
     PostMessageW(controller,WM_NULL,0,0);
-    DestroyMenu(root);command(selected);
+    DestroyMenu(root);
+    if(selected==Login)login::choose(controller,startup);
+    else command(selected);
 }
 LRESULT CALLBACK handler(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
     if(msg==explorerRestart){trayReady=false;addIcon();rebuild=true;return 0;}
     switch(msg){
         case WM_DISPLAYCHANGE:case WM_SETTINGCHANGE:case WM_DPICHANGED:rebuild=true;return 0;
         case WM_TIMER:
-            if(wp==1){
+            if(wp==1 && trayReady){
                 try {tick();}catch(...){DestroyWindow(hwnd);}
-            } else if(wp==2 && !trayReady)addIcon();
+            } else if(wp==2 && !trayReady){
+                // On sign-in Explorer may start after this process.
+                static int attempts=0;
+                if(addIcon())attempts=0;
+                else if(++attempts>=30)DestroyWindow(hwnd);
+            }
             return 0;
         case TrayEvent:
             if(lp==WM_LBUTTONUP||lp==WM_RBUTTONUP||lp==WM_CONTEXTMENU)menu();
@@ -360,6 +374,7 @@ int run(bool test) {
     resources.loadGrain(embeddedPNG(202,1024,256));
     wind.seed=GetTickCount();
     if(test){
+        if(!login::checkShortcut())return 11;
         options.hideFull=false;
         syncDisplays();
         if(displays.empty())return 4;
@@ -378,9 +393,9 @@ int run(bool test) {
         settingsFile=base+L"\\settings.ini";
     }
     settings(false);wind.period=options.period;
-    if(!addIcon())return 7;
+    addIcon();
     if(!SetTimer(controller,1,33,nullptr))return 8;
-    SetTimer(controller,2,5000,nullptr);
+    if(!SetTimer(controller,2,1000,nullptr))return 7;
     MSG msg{};
     while(GetMessageW(&msg,nullptr,0,0)>0){TranslateMessage(&msg);DispatchMessageW(&msg);}
     return 0;
