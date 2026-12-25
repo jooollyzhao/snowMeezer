@@ -1,6 +1,8 @@
 # 雪团子 · Windows
 
-面向 Windows 10 22H2 / Windows 11 x64 的原生 Win32 桌面小程序。安装和托盘操作见[使用说明](使用说明.txt)。
+**[下载 Windows x64 预览版](https://github.com/jooollyzhao/snowMeezer/releases/download/windows-v1.1.2/snowMeezer-Windows-x64.zip)** · [发布说明与校验值](https://github.com/jooollyzhao/snowMeezer/releases/tag/windows-v1.1.2)
+
+面向 Windows 10 22H2 / Windows 11 x64 的原生 Win32 桌面小程序。完整解压后双击 `snowMeezer.exe`，从任务栏通知区域的小猫图标打开菜单。详见[使用说明](使用说明.txt)。
 
 ![Windows 版模拟桌面演示](../media/windows.gif)
 

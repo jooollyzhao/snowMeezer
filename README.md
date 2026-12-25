@@ -1,18 +1,32 @@
 # 雪团子 · snowMeezer
 
-雪落在窗口上沿，也在 Mac 的 Dock 上堆起一排小雪坡。左边的小巫师搭起木梯，抱着扫帚爬上去。过一会儿，小驯鹿从另一头爬下来，梯子也跟着收起来。把鼠标往猫咪身边挪一挪，它会抬头看你。
+雪落在窗口上沿，也在 Mac 的 Dock 或 Windows 的任务栏上堆起一排小雪坡。小猫搭起木梯，爬上去打雪仗。把鼠标往猫咪身边挪一挪，它会抬头看你。
 
-**[下载 Mac 免安装版](https://github.com/jooollyzhao/snowMeezer/releases/latest/download/snowMeezer-macOS-Universal.zip)**　·　[版本记录](https://github.com/jooollyzhao/snowMeezer/releases)
+**[下载 Mac 免安装版](https://github.com/jooollyzhao/snowMeezer/releases/latest/download/snowMeezer-macOS-Universal.zip)**　·　**[下载 Windows x64 预览版](https://github.com/jooollyzhao/snowMeezer/releases/download/windows-v1.1.2/snowMeezer-Windows-x64.zip)**　·　[版本记录](https://github.com/jooollyzhao/snowMeezer/releases)
+
+**原画与改绘**　暹罗猫与蓝围巾雪人的原画署名为 **@Jemua就是芥末啦**（小红书号 4970096268）。snowMeezer 是基于这组插画的非商业二次创作。[查看原画与代码来源](#原画与动画)
+
+## Windows · 任务栏上的雪台
+
+<p align="center">
+  <img src="media/windows.gif" width="824" alt="暹罗猫在 Windows 任务栏上沿和左右两座雪台之间搭梯子、打雪仗，蓝围巾雪人站在中间。">
+</p>
+
+*雪景和角色动画由 Windows 版绘制代码生成，背景与任务栏为模拟桌面。*
+
+面向 **Windows 10 22H2 和 Windows 11 x64**。完整解压 ZIP，双击 `snowMeezer.exe`，点击任务栏通知区域里的小猫图标，选「快铺一层雪」。用鼠标扫过窗口上沿，或拖一下窗口，就能看到雪粉落下来。
+
+任务栏通常占满屏幕宽度，所以两侧各加了一座小雪台。猫咪会在任务栏上沿和雪台之间架梯往返。每屏默认六只，最多八只。想让它们都在下沿散步，可以在「暹罗猫和雪人」里关掉「两侧雪台与木梯」。
+
+预览版未签名，已完成交叉编译和动画模拟测试，尚未在 Windows 实机验证。当前只做降雪，暂不含墙纸景深、墙纸积雪及其他天气。[使用和构建说明](windows/README.md) · [发布说明与校验值](https://github.com/jooollyzhao/snowMeezer/releases/tag/windows-v1.1.2)
+
+## Mac · Dock 上的第一场雪
 
 <p align="center">
   <img src="media/first-snow.gif" width="824" alt="六只手绘暹罗猫在雪地和 Dock 上活动。小巫师从左侧搭梯子爬上去，小驯鹿从右侧爬下来。">
 </p>
 
 *演示使用 snowMeezer 1.1.0 的雪景与角色动画。背景、日历、时钟和 Dock 为模拟桌面。实际使用时，你的墙纸和窗口会保留原样。*
-
-**原画与改绘**　暹罗猫与蓝围巾雪人的原画署名为 **@Jemua就是芥末啦**（小红书号 4970096268）。snowMeezer 是基于这组插画的非商业二次创作。[查看原画与代码来源](#原画与动画)
-
-## 第一次下雪
 
 需要 **macOS 14 或更高版本**，支持 Apple 芯片和 Intel Mac，需要 Metal。解压 ZIP，把 `snowMeezer.app` 拖进「应用程序」，双击打开。它住在屏幕右上角的雪花菜单里。
 
@@ -33,9 +47,9 @@
 
 默认六只，最多八只。这个数包含在屏幕底边散步的猫和在 Dock 上玩雪的猫。选「猫咪换装」→「每只穿不同的」，再选八只，就能一次见到所有造型。蓝围巾雪人可以单独开关。
 
-猫咪需要**屏幕底部的横向 Dock**。如果用的是自动隐藏，把指针移到屏幕下沿让 Dock 出现。猫咪和梯子需要两侧留有落脚的地方，空间不足时会减少出场数量或暂停搭梯子。可以先把「猫咪大小」调成「小巧」。
+在 Mac 上，猫咪需要**屏幕底部的横向 Dock**。如果用的是自动隐藏，把指针移到屏幕下沿让 Dock 出现。猫咪和梯子需要两侧留有落脚的地方，空间不足时会减少出场数量或暂停搭梯子。可以先把「猫咪大小」调成「小巧」。
 
-## 使用说明
+## Mac 使用说明
 
 雪花和猫咪会让鼠标点击穿过。墙纸景深在 Mac 本机计算。积雪位置可分别选择屏幕底边、程序坞、窗口、小组件、墙纸和桌面选择框。默认在全屏应用中隐藏。
 
@@ -46,6 +60,8 @@
 应用采用本地签名，未经 Apple 公证。程序坞和窗口定位使用部分 macOS 私有接口，系统更新后定位效果可能变化。下载后可在[发布页](https://github.com/jooollyzhao/snowMeezer/releases/latest)核对 ZIP 的 SHA-256 校验值。
 
 ## 自己构建
+
+**Windows** 使用 C++17 和 MinGW-w64，仓库已附带角色动画帧。参见 [Windows 构建与测试](windows/README.md#构建与测试)。
 
 在 Mac 上安装 Xcode 命令行工具后，从仓库根目录运行以下命令。编译所需的深度模型和纹理已经放在 `mac/Resources` 中。
 
@@ -71,7 +87,7 @@ snowMeezer 根据原画编写了 [角色绘制](mac/Sources/KittenArt.swift)、[
 
 ## 代码来源与许可
 
-项目以 [Snowhush](https://github.com/mbezruchko/Snowhush/tree/c2f3da8bda5ba172bdf708a5c17d8afc6b7a2cce) 为基础，沿用雪花纹理、Metal 渲染、积雪模拟、窗口跟踪与墙纸景深。snowMeezer 调整了中文系统下的 Dock 定位、墙纸路径处理和菜单，并加入猫咪、脚印、爬梯和雪球互动。项目沿用 [PolyForm Noncommercial 1.0.0](LICENSE)，**仅供非商业使用**。
+Mac 版以 [Snowhush](https://github.com/mbezruchko/Snowhush/tree/c2f3da8bda5ba172bdf708a5c17d8afc6b7a2cce) 为基础，沿用雪花纹理、Metal 渲染、积雪模拟、窗口跟踪与墙纸景深。snowMeezer 调整了中文系统下的 Dock 定位、墙纸路径处理和菜单，并加入猫咪、脚印、爬梯和雪球互动。Windows 版沿用雪面纹理和角色绘制成果，参考 Snowhush 的窗口跟踪方式，用 Win32 和 C++ 实现桌面雪景与任务栏互动。详见 [Windows 版说明](windows/NOTICES.txt)。项目沿用 [PolyForm Noncommercial 1.0.0](LICENSE)，**仅供非商业使用**。
 
 Required Notice: Copyright 2026 Mykhailo Bezruchko (https://github.com/mbezruchko/Snowhush)
 
